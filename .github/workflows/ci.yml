@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: node --test
+      - name: Report fixture usage
+        id: costs
+        uses: ./
+        with:
+          usage-file: test/fixtures/token-usage.jsonl
+          budget-usd: '0.11'
+          budget-mode: fail
+      - name: Verify outputs
+        env:
+          COST: ${{ steps.costs.outputs.estimated-cost-usd }}
+          STATUS: ${{ steps.costs.outputs.budget-status }}
+          COMPLETE: ${{ steps.costs.outputs.estimate-complete }}
+        run: |
+          test "$COST" = '0.1082567'
+          test "$STATUS" = within
+          test "$COMPLETE" = true
+      - name: Exercise a failed budget
+        id: budget
+        continue-on-error: true
+        uses: ./
+        with:
+          usage-file: test/fixtures/claude.json
+          format: claude-code
+          budget-usd: '0'
+          budget-mode: fail
+      - name: Verify the failed step still wrote JSON
+        env:
+          OUTCOME: ${{ steps.budget.outcome }}
+          REPORT: ${{ steps.budget.outputs.report-path }}
+        run: |
+          test "$OUTCOME" = failure
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const report = JSON.parse(readFileSync(process.env.REPORT)); if (report.budget.status !== "exceeded" || report.estimatedCostUsd !== "0.0054") process.exit(1)'
+      - name: Upload reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: agent-cost-reports
+          path: |
+            ${{ steps.costs.outputs.report-path }}
+            ${{ steps.budget.outputs.report-path }}
+          if-no-files-found: error

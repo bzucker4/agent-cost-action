@@ -1,0 +1,51 @@
+name: Agent Cost Report
+description: Estimate AI token costs, flag budgets, and report usage in GitHub Actions and pull requests.
+branding:
+  icon: bar-chart-2
+  color: blue
+inputs:
+  usage-file:
+    description: Path to a local JSON or JSONL usage file. Mutually exclusive with direct token inputs.
+  format:
+    description: File format. One of token-usage or claude-code.
+    default: token-usage
+  provider:
+    description: Provider for direct token inputs.
+  model:
+    description: Model ID for direct token inputs.
+  input-tokens:
+    description: Number of input tokens for direct usage.
+  output-tokens:
+    description: Number of output tokens for direct usage.
+  cache-read-tokens:
+    description: Number of cache-read tokens for direct usage.
+  cache-write-tokens:
+    description: Number of cache-write tokens for direct usage.
+  input-includes-cache:
+    description: Set to true or false to override the provider default for direct usage.
+  budget-usd:
+    description: Maximum estimated USD for this invocation.
+  budget-mode:
+    description: warn or fail. In fail mode, an unverifiable estimate also fails when a budget is set.
+    default: warn
+  comment:
+    description: Post or update a pull request comment when running on a same-repository pull_request event.
+    default: 'false'
+  comment-key:
+    description: Identifier for the comment within a pull request.
+    default: agent-cost
+  github-token:
+    description: GitHub token for opt-in PR comments. Requires pull-requests write.
+    default: ${{ github.token }}
+outputs:
+  estimated-cost-usd:
+    description: Priced subtotal in USD. Check estimate-complete before using it as a total.
+  estimate-complete:
+    description: Whether every usage record could be priced.
+  budget-status:
+    description: disabled, within, exceeded, or unknown.
+  report-path:
+    description: Absolute path to the machine-readable JSON report for actions/upload-artifact.
+runs:
+  using: node24
+  main: src/index.mjs

@@ -1,0 +1,2 @@
+{"provider":"anthropic","model":"claude-sonnet-4-6","input_tokens":3,"output_tokens":418,"cache_read_tokens":14044,"cache_write_tokens":26042,"status":200}
+{"provider":"openai","model":"gpt-5-mini","input_tokens":100,"output_tokens":50,"cache_read_tokens":80,"input_tokens_include_cache":true,"status":200}
