@@ -3,7 +3,9 @@
 [![CI](https://github.com/bzucker4/agent-cost-action/actions/workflows/ci.yml/badge.svg)](https://github.com/bzucker4/agent-cost-action/actions/workflows/ci.yml)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/bzucker4)
 
-Turn AI-agent token counts into an estimated USD cost in a GitHub Actions job summary. Set a budget, keep a JSON report for aggregation, or post a single updatable pull request comment.
+See what an AI agent run is likely to cost before you merge. This GitHub Action turns token counts into a USD estimate and writes it to the job summary.
+
+**Start with one workflow.** [Add the reporting step](#quick-start), compare its estimate with your provider’s usage data, then decide whether to [enforce a budget](#pricing-and-budget-behavior). For review, you can also [update a single PR comment](#pull-request-comments).
 
 The Action runs on Node.js 24 with zero package dependencies. Summary and report generation run locally on the runner with no model keys or GitHub API calls.
 
