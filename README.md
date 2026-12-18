@@ -9,6 +9,12 @@ See what an AI agent run is likely to cost before you merge. This GitHub Action 
 
 The Action runs on Node.js 24 with zero package dependencies. Summary and report generation run locally on the runner with no model keys or GitHub API calls.
 
+**How much of the budget is left?**
+
+![Example for Agent Cost Report. Run budget, $1.00. Estimated usage, $0.72. Remaining budget, $0.28.](docs/atlas-example.png)
+
+With a $1.00 budget, a $0.72 estimate leaves $0.28. Compare the estimate with provider usage before enforcing a limit.
+
 ## Quick start
 
 Add this after a step with ID `agent` that emits `input_tokens`, `output_tokens`, and optionally `cache_read_tokens`. Set the actual provider and serving model for your agent. This job can use `permissions: {}` if its other steps also require no GitHub API permissions.
